@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Acontecimentos 2025</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap');
+
+        :root {
+            /* Light Theme Variables */
+            --bg-color: #f8f9fa;
+            --bg-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            --bg-glow-primary: rgba(0, 120, 212, 0.1);
+            --bg-glow-secondary: rgba(255, 140, 0, 0.1);
+            --card-bg-color: rgba(255, 255, 255, 0.95);
+            --text-color: #323130;
+            --primary-color: #0078d4;
+            --primary-color-darker: #106ebe;
+            --event-color-one: #0078d4;
+            --event-color-two: #ff8c00;
+            --disabled-color: #a19f9d;
+            --border-color: #edebe9;
+            --hover-color: #f3f2f1;
+            --today-glow: rgba(0, 120, 212, 0.2);
+            --shadow-light: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+            --shadow-medium: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.132), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.108);
+            --footer-bg: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            --footer-text-color: #ffffff;
+            --footer-shadow: 0 -4px 20px rgba(0, 120, 212, 0.3);
+        }
+        
+        body.dark-theme {
+            /* Dark Theme Variables */
+            --bg-color: #121212;
+            --bg-gradient: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+            --bg-glow-primary: rgba(52, 152, 219, 0.1);
+            --bg-glow-secondary: rgba(243, 156, 18, 0.1);
+            --card-bg-color: rgba(45, 45, 45, 0.85);
+            --text-color: #e0e0e0;
+            --primary-color: #3498db;
+            --primary-color-darker: #2980b9;
+            --event-color-one: #3498db;
+            --event-color-two: #f39c12;
+            --disabled-color: #7f8c8d;
+            --border-color: #444444;
+            --hover-color: #3a3a3a;
+            --today-glow: rgba(52, 152, 219, 0.2);
+            --shadow-light: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.2), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.18);
+            --shadow-medium: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.25), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.22);
+            --footer-bg: linear-gradient(135deg, #1e1e1e 0%, #2c2c2c 100%);
+            --footer-text-color: #e0e0e0;
+            --footer-shadow: 0 -4px 20px rgba(52, 152, 219, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: relative;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 80%, var(--bg-glow-primary) 0%, transparent 60%),
+                        radial-gradient(circle at 80% 20%, var(--bg-glow-secondary) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .calendar-widget {
+            background: var(--card-bg-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            flex: 2;
+            min-width: 0;
+            max-width: 600px;
+            border-top: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .calendar-widget:hover {
+            box-shadow: 0 8px 25px rgba(0, 120, 212, 0.15), 0 3px 10px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .calendar-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-buttons button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-color);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-buttons button:hover:not(:disabled) {
+            background-color: var(--hover-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .nav-buttons button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .calendar-grid {
+            padding: 16px 20px 20px;
+        }
+
+        .week-days, .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .week-days div {
+            text-align: center;
+            font-weight: 600;
+            color: var(--disabled-color);
+            padding: 8px 0;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+
+        .days div {
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            user-select: none;
+        }
+        
+        .days div:not(.disabled):not(.prev-month):not(.next-month):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .days div:not(.disabled):not(.prev-month):not(.next-month):not(.event1):not(.event2):hover {
+            background-color: var(--hover-color);
+        }
+        
+        .days div.prev-month, .days div.next-month {
+            color: var(--disabled-color);
+            cursor: default;
+            opacity: 0.5;
+        }
+
+        .days div.disabled {
+            color: var(--disabled-color);
+            background-color: rgba(0,0,0,0.05);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .days div.disabled .tooltip {
+            visibility: hidden; width: 140px; background-color: #555; color: #fff; text-align: center;
+            border-radius: 6px; padding: 5px 0; position: absolute; z-index: 1; bottom: 125%; left: 50%;
+            margin-left: -70px; opacity: 0; transition: opacity 0.3s;
+        }
+        
+        .days div.disabled:hover .tooltip { visibility: visible; opacity: 1; }
+
+        .days div.today {
+            font-weight: 700;
+            color: var(--event-color-one);
+            border: 2px solid var(--event-color-one);
+            box-shadow: 0 0 0 3px var(--today-glow);
+        }
+
+        .days div.event1 { background-color: var(--event-color-one); color: white; }
+        .days div.event2 { background-color: var(--event-color-two); color: white; }
+        .days div.event1.event2 { background: linear-gradient(135deg, var(--event-color-one) 50%, var(--event-color-two) 50%); color: white; }
+
+        .legend-widget {
+            background: var(--card-bg-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 20px;
+            border-top: 4px solid var(--primary-color);
+            flex: 1;
+            min-width: 280px;
+            max-width: 320px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .legend-widget h2 { margin-top: 0; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 12px; }
+        .legend-color-box { width: 24px; height: 24px; border-radius: 4px; margin-right: 12px; flex-shrink: 0; }
+        .legend-text { flex: 1; cursor: pointer; }
+        .legend-name { font-size: 0.8rem; font-weight: 500; }
+        .legend-desc { font-size: 0.7rem; color: var(--disabled-color); }
+        .status-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+        .status-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; color: var(--disabled-color); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary-color); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .footer {
+            background: var(--footer-bg);
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--footer-text-color);
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: var(--footer-shadow);
+        }
+        .footer a { color: var(--footer-text-color); text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* Theme Toggle */
+        .theme-switcher {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            background: var(--card-bg-color);
+            border-radius: 20px 0 0 20px;
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            padding: 8px 5px;
+            z-index: 1000;
+            gap: 8px;
+        }
+        .theme-switcher button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            line-height: 1;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+        .theme-switcher button:hover {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+        .theme-switcher button.active-theme {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        body.dark-theme .theme-switcher button.active-theme {
+             color: var(--bg-color); /* Makes the icon black on a blue background in dark mode */
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard-container { flex-direction: column; gap: 20px; align-items: center; max-width: 800px; }
+            .calendar-widget, .legend-widget { width: 100%; max-width: 600px; }
+        }
+        @media (max-width: 768px) {
+            .main-container { padding: 10px; }
+            .calendar-header h1 { font-size: 1.3rem; }
+            .days div { height: 45px; font-size: 0.85em; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="dashboard-container">
+    <div class="calendar-widget">
+        <div class="calendar-header">
+            <h1 id="month-year"></h1>
+            <div class="nav-buttons">
+                <button id="prev-month">&lt;</button>
+                <button id="next-month">&gt;</button>
+            </div>
+        </div>
+        <div class="calendar-grid">
+            <div class="week-days">
+                <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+            </div>
+            <div class="days" id="calendar-days"></div>
+        </div>
+    </div>
+    
+    <div class="legend-widget">
+        <h2>Legenda</h2>
+        <div class="legend-item">
+            <div class="legend-color-box" style="background-color: var(--event-color-one);"></div>
+            <div class="legend-text">
+                <span class="legend-name">Acontecimento 1</span><br>
+                <small class="legend-desc">Clique Esquerdo</small>
+            </div>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color-box" style="background-color: var(--event-color-two);"></div>
+            <div class="legend-text">
+                <span class="legend-name">Acontecimento 2</span><br>
+                <small class="legend-desc">Clique Direito</small>
+            </div>
+        </div>
+        <div class="legend-item">
+             <div class="legend-color-box" style="background: linear-gradient(135deg, var(--event-color-one) 50%, var(--event-color-two) 50%);"></div>
+            <div class="legend-text">
+                <span class="legend-name">Ambos Acontecimentos</span><br>
+                <small class="legend-desc">Clique em ambos</small>
+            </div>
+        </div>
+        <div class="legend-item">
+             <div class="legend-color-box" style="background: var(--disabled-color);"></div>
+            <div class="legend-text">
+                <span class="legend-name">Dia Futuro</span><br>
+                <small class="legend-desc">Bloqueado</small>
+            </div>
+        </div>
+        
+        <div class="status-section">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span id="status-text">Dados salvos automaticamente</span>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<div class="theme-switcher">
+    <button id="light-theme-btn" title="Light Mode">☀️</button>
+    <button id="dark-theme-btn" title="Dark Mode">🌙</button>
+</div>
+
+<footer class="footer">
+    <span>Desenvolvido por <a href="https://github.com/lucashaetingerr" target="_blank" rel="noopener noreferrer">@lucashaetingerr</a> • Calendário 2025</span>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const monthYearElement = document.getElementById('month-year');
+        const calendarDaysElement = document.getElementById('calendar-days');
+        const prevMonthButton = document.getElementById('prev-month');
+        const nextMonthButton = document.getElementById('next-month');
+        const lightThemeBtn = document.getElementById('light-theme-btn');
+        const darkThemeBtn = document.getElementById('dark-theme-btn');
+
+        let calendarData = JSON.parse(localStorage.getItem('calendarData2025')) || {};
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let currentDate = new Date();
+        if (currentDate.getFullYear() !== 2025) {
+            currentDate = new Date(2025, 0, 1);
+        }
+
+        const monthNames = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+
+        function renderCalendar() {
+            calendarDaysElement.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            monthYearElement.textContent = `${monthNames[month]} ${year}`;
+
+            prevMonthButton.disabled = (year === 2025 && month === 0);
+            nextMonthButton.disabled = (year === 2025 && month === 11);
+
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            for (let i = firstDayOfMonth; i > 0; i--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('prev-month');
+                dayDiv.textContent = daysInPrevMonth - i + 1;
+                calendarDaysElement.appendChild(dayDiv);
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayDiv = document.createElement('div');
+                const dayDate = new Date(year, month, i);
+                dayDate.setHours(0, 0, 0, 0);
+                const dateKey = dayDate.toISOString().split('T')[0];
+                
+                dayDiv.textContent = i;
+                dayDiv.dataset.date = dateKey;
+                
+                if (dayDate.getTime() === today.getTime()) {
+                    dayDiv.classList.add('today');
+                }
+                
+                if (dayDate > today) {
+                    dayDiv.classList.add('disabled');
+                    const tooltip = document.createElement('span');
+                    tooltip.classList.add('tooltip');
+                    tooltip.textContent = 'Não é possível editar dias futuros.';
+                    dayDiv.appendChild(tooltip);
+                } else {
+                    addDayEventListeners(dayDiv);
+                }
+
+                const state = calendarData[dateKey] || 0;
+                if (state & 1) dayDiv.classList.add('event1');
+                if (state & 2) dayDiv.classList.add('event2');
+
+                calendarDaysElement.appendChild(dayDiv);
+            }
+             
+            const lastDayOfMonth = new Date(year, month, daysInMonth).getDay();
+            // BUG FIX: Correctly calculate the number of days to fill the grid
+            // If the last day is a Saturday (6), we need 0 more days. If Sunday (0), we need 6.
+            const daysToFill = 6 - lastDayOfMonth;
+            for (let i = 1; i <= daysToFill; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('next-month');
+                dayDiv.textContent = i;
+                calendarDaysElement.appendChild(dayDiv);
+            }
+        }
+
+        function addDayEventListeners(element) {
+            element.addEventListener('click', (e) => {
+                e.preventDefault();
+                const dateKey = element.dataset.date;
+                let state = calendarData[dateKey] || 0;
+                state ^= 1; // Toggle first bit
+                calendarData[dateKey] = state;
+                element.classList.toggle('event1');
+                saveData();
+            });
+
+            element.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                const dateKey = element.dataset.date;
+                let state = calendarData[dateKey] || 0;
+                state ^= 2; // Toggle second bit
+                calendarData[dateKey] = state;
+                element.classList.toggle('event2');
+                saveData();
+            });
+        }
+        
+        function saveData() {
+            localStorage.setItem('calendarData2025', JSON.stringify(calendarData));
+        }
+
+        prevMonthButton.addEventListener('click', () => {
+            if (!prevMonthButton.disabled) {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            }
+        });
+
+        nextMonthButton.addEventListener('click', () => {
+            if (!nextMonthButton.disabled) {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            }
+        });
+
+        // --- Theme Switcher Logic ---
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                darkThemeBtn.classList.add('active-theme');
+                lightThemeBtn.classList.remove('active-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+                lightThemeBtn.classList.add('active-theme');
+                darkThemeBtn.classList.remove('active-theme');
+            }
+        }
+
+        lightThemeBtn.addEventListener('click', () => {
+            applyTheme('light');
+            localStorage.setItem('theme', 'light');
+        });
+
+        darkThemeBtn.addEventListener('click', () => {
+            applyTheme('dark');
+            localStorage.setItem('theme', 'dark');
+        });
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else {
+                applyTheme(systemPrefersDark ? 'dark' : 'light');
+            }
+        }
+
+        initializeTheme();
+        renderCalendar();
+    });
+</script>
+</body>
+</html>
